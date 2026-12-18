@@ -66,7 +66,7 @@ function createIncidentService(IncidentModel, { now = () => new Date() } = {}) {
         const rootCause = incident.rca?.rootCause?.trim();
         if (!summary || !rootCause) {
           throw new HttpError(
-            422,
+            400,
             "RCA_REQUIRED",
             "RCA summary and root cause are required before resolution",
           );

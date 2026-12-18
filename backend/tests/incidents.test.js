@@ -180,7 +180,7 @@ test("resolution requires RCA and calculates server-side MTTR", async () => {
   await service.transition(incident._id, "Monitoring");
   await assert.rejects(
     service.transition(incident._id, "Resolved"),
-    { code: "RCA_REQUIRED", status: 422 },
+    { code: "RCA_REQUIRED", status: 400 },
   );
 
   incident.rca = { summary: "Degraded cache", rootCause: "Invalid pool limits" };
@@ -188,6 +188,35 @@ test("resolution requires RCA and calculates server-side MTTR", async () => {
   const resolved = await service.transition(incident._id, "Resolved");
   assert.equal(resolved.resolvedAt.toISOString(), fixedNow.toISOString());
   assert.equal(resolved.mttrMinutes, 3);
+});
+
+test("resolution endpoint returns HTTP 400 for missing or blank RCA fields", async () => {
+  MemoryIncident.reset();
+  const invalidRcaCases = [
+    undefined,
+    { summary: "   ", rootCause: "Connection pool exhausted" },
+    { summary: "Database unavailable", rootCause: " \n " },
+  ];
+
+  for (const rca of invalidRcaCases) {
+    const incidentBody = validIncident();
+    if (rca) incidentBody.rca = rca;
+
+    const created = await request("POST", "", incidentBody);
+    const id = created.body.data._id;
+    await request("PATCH", `/${id}/status`, { status: "Identified" });
+    await request("PATCH", `/${id}/status`, { status: "Monitoring" });
+
+    const response = await request("PATCH", `/${id}/status`, {
+      status: "Resolved",
+    });
+    assert.equal(response.response.status, 400);
+    assert.equal(response.body.error.code, "RCA_REQUIRED");
+    assert.equal(
+      response.body.error.message,
+      "RCA summary and root cause are required before resolution",
+    );
+  }
 });
 
 test("ordinary updates cannot bypass status or control resolution fields", async () => {
