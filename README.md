@@ -15,6 +15,25 @@ OutageLedger helps engineering teams record production incidents, track their li
 - **Search and Filters:** Find incidents using text search, status, and severity filters.
 - **Validation and Error Handling:** Validate requests and return meaningful API errors.
 
+
+## Demo
+
+Watch the complete OutageLedger demonstration:
+
+[**Watch OutageLedger Demo Video**](https://drive.google.com/file/d/11XQkfrq5qWBc_NbPbun1_H82qDy_ObsI/view?usp=drive_link)
+
+## Screenshots
+
+### Dashboard
+![OutageLedger Dashboard](screenshots/dashboard.png)
+
+### Incident Details and Root Cause Analysis
+![Incident Details and RCA](screenshots/incident-rca.png)
+
+### Resolved Incident and MTTR
+![Resolved Incident](screenshots/resolved-mttr.png)
+
+
 ## Technology Stack
 
 | Layer | Technology |
